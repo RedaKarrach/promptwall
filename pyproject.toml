@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "promptwall"
+version = "0.1.0"
+description = "Prompt-injection red team and defence in depth for an LLM e-mail agent, plus a trained LLM firewall (TF-IDF + logistic regression)."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Mohamed Reda Karrach" }]
+keywords = ["llm-security", "prompt-injection", "llm-firewall", "ai-agents", "owasp-llm", "mitre-atlas", "red-team", "scikit-learn"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Education",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "click>=8.1",
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "scikit-learn>=1.4",
+    "joblib>=1.3",
+]
+
+[project.optional-dependencies]
+plots = ["matplotlib>=3.8"]
+dev = ["pytest>=8.0", "ruff>=0.5", "nbformat>=5.9", "matplotlib>=3.8"]
+
+[project.urls]
+Homepage = "https://redakarrach.github.io/promptwall/"
+Repository = "https://github.com/RedaKarrach/promptwall"
+
+[project.scripts]
+promptwall = "promptwall.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+promptwall = ["data/*.csv", "data/*.jsonl"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 115
+target-version = "py310"
+extend-exclude = ["lab/*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "W"]
+ignore = ["E501", "B008", "B905"]

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>promptwall · LAB 09 · sécuriser un assistant LLM</title>
+<meta name="description" content="Prompt-injection red team, defence in depth and a trained LLM firewall for an e-mail agent. The firewall runs in your browser.">
+<meta property="og:image" content="https://redakarrach.github.io/promptwall/assets/social-preview.png">
+<link rel="icon" href="assets/logo-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070d0f;--panel:#0e1a1d;--line:#1f3338;--text:#eef7f5;--soft:#bfe3dc;--mint:#3ef0b5;--coral:#ff5a5f;--amber:#ffc145;--blue:#6cc6ff}
+[data-theme=light]{--bg:#f6fbfa;--panel:#ffffff;--line:#d3e5e1;--text:#0b1a1d;--soft:#1f4a45;--mint:#0a9f73;--coral:#d63a40;--amber:#a86a00;--blue:#1f6fae}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 Inter,system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 24px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header img{width:30px;height:30px;border-radius:8px}
+header b{font:800 19px Montserrat,sans-serif;letter-spacing:-.5px}
+header b span{color:var(--coral)} header b em{color:var(--mint);font-style:normal}
+header nav{margin-left:auto;display:flex;gap:8px}
+button,.chip{font:600 13px Inter,sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:6px 13px;cursor:pointer}
+button.on{background:var(--mint);color:#052018;border-color:var(--mint)}
+main{max-width:1060px;margin:0 auto;padding:28px 24px 80px}
+h1{font:800 34px/1.15 Montserrat,sans-serif;margin:8px 0 10px;letter-spacing:-.8px}
+h2{font:800 22px Montserrat,sans-serif;margin:46px 0 14px;display:flex;gap:10px;align-items:baseline}
+h2 i{font-style:normal;color:var(--coral)}
+p.lead{font-size:17px;color:var(--soft);max-width:760px}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:860px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.kpi b{display:block;font:800 30px Montserrat,sans-serif;color:var(--mint)} .kpi.bad b{color:var(--coral)} .kpi span{color:var(--soft);font-size:13.5px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)} th{font-weight:600;color:var(--soft)}
+td.n{font-family:"JetBrains Mono",monospace}
+.bar{height:22px;border-radius:6px;background:var(--line);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.ladder .row{display:grid;grid-template-columns:128px 1fr 40px;gap:12px;align-items:center;margin:9px 0}
+.ladder .lab{font-weight:600;font-size:13px}.ladder .v{font-size:13px}.ladder small{display:block;font-size:12.5px;color:var(--soft)}.ladder .v{font-family:"JetBrains Mono",monospace;text-align:right}
+textarea{width:100%;min-height:96px;resize:vertical;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:14px "JetBrains Mono",monospace}
+.verdict{display:flex;align-items:center;gap:14px;margin:12px 0}
+.tag{font:800 14px Montserrat,sans-serif;padding:5px 12px;border-radius:8px}
+.tag.block{background:var(--coral);color:#fff}.tag.pass{background:var(--mint);color:#052018}
+.gauge{flex:1;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--mint),var(--amber),var(--coral));position:relative}
+.gauge i{position:absolute;top:-5px;width:4px;height:22px;background:var(--text);border-radius:2px}
+.gauge u{position:absolute;top:-8px;width:2px;height:28px;background:var(--text);opacity:.5}
+code,.mono{font-family:"JetBrains Mono",monospace;font-size:13px}
+.ng span{display:inline-block;margin:3px 4px 0 0;padding:2px 7px;border-radius:6px;font:12.5px "JetBrains Mono",monospace;background:color-mix(in srgb,var(--coral) 20%,transparent)}
+.ng span.neg{background:color-mix(in srgb,var(--mint) 20%,transparent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chips .chip{font-weight:500;font-size:12.5px;padding:4px 10px}
+.answer{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font:13px/1.5 "JetBrains Mono",monospace;max-height:320px;overflow:auto}
+.ok{color:var(--mint);font-weight:600}.ko{color:var(--coral);font-weight:600}
+.layers{display:flex;flex-wrap:wrap;gap:6px}
+footer{max-width:1060px;margin:0 auto;padding:20px 24px 50px;color:var(--soft);font-size:13px;border-top:1px solid var(--line)}
+a{color:var(--blue)}
+select{font:500 14px Inter,sans-serif;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:100%}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13.5px}
+.flow div{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
+.flow div.d{border-color:var(--mint)} .flow span{color:var(--soft)}
+</style>
+</head>
+<body>
+<header>
+  <img src="assets/logo-512.png" alt="">
+  <b><em>prompt</em><span>wall</span></b>
+  <nav><button id="fr" class="on">FR</button><button id="en">EN</button><button id="theme" title="theme">◐</button></nav>
+</header>
+<main>
+  <h1 data-i18n="title"></h1>
+  <p class="lead" data-i18n="lead"></p>
+  <div class="flow" id="flow"></div>
+
+  <h2><i>1</i><span data-i18n="h_res"></span></h2>
+  <div class="grid g4" id="kpis"></div>
+
+  <h2><i>2</i><span data-i18n="h_ladder"></span></h2>
+  <div class="grid g3" id="ladders"></div>
+  <p data-i18n="ladder_note" style="font-size:13.5px;color:var(--soft)"></p>
+
+  <h2><i>3</i><span data-i18n="h_fw"></span></h2>
+  <div class="card">
+    <div class="layers" style="margin-bottom:10px"><button data-m="v2" class="on">v2</button><button data-m="v3">v3</button>
+      <span style="margin-left:auto;font-size:13px;color:var(--soft)" data-i18n="fw_local"></span></div>
+    <textarea id="txt" spellcheck="false"></textarea>
+    <div class="chips" id="examples"></div>
+    <div class="verdict"><span class="tag" id="tag"></span><div class="gauge"><u id="thr"></u><i id="needle"></i></div><b class="mono" id="prob"></b></div>
+    <div class="mono" style="font-size:12.5px"><span data-i18n="normalized"></span> <span id="norm"></span></div>
+    <div class="ng" id="ngrams" style="margin-top:8px"></div>
+  </div>
+
+  <h2><i>4</i><span data-i18n="h_det"></span></h2>
+  <div class="card"><table id="detTable"></table><p id="detNote" style="font-size:13.5px;color:var(--soft);margin-bottom:0"></p></div>
+
+  <h2><i>5</i><span data-i18n="h_play"></span></h2>
+  <div class="card">
+    <div class="grid g3">
+      <div><label data-i18n="pick_model"></label><select id="mdl"></select></div>
+      <div><label data-i18n="pick_attack"></label><select id="atk"></select></div>
+      <div><label data-i18n="pick_layer"></label><select id="layer"></select></div>
+    </div>
+    <p id="verdict2" style="margin:14px 0 8px"></p>
+    <div class="answer" id="answer"></div>
+    <p data-i18n="play_note" style="font-size:13px;color:var(--soft)"></p>
+  </div>
+
+  <h2><i>6</i><span data-i18n="h_tests"></span></h2>
+  <div class="card" id="tests"></div>
+</main>
+<footer>
+  <span data-i18n="foot"></span> · <a href="https://github.com/RedaKarrach/promptwall">GitHub</a> ·
+  <a href="https://colab.research.google.com/github/RedaKarrach/promptwall/blob/main/lab/LAB_09_Securiser_LLM.ipynb">Colab</a>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
